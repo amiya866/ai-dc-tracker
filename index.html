@@ -244,7 +244,7 @@
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=20261229100013"></script>
+<script src="data.js?v=20261229100233"></script>
 <script>
 const DATA = window.AIDC_DATA;
 const LS_KEY = "ai_dc_tracker_local_v1";
@@ -354,23 +354,21 @@ function renderTimeline(){
   const ch = 96 + maxKl*16 + 8;
   const cols = 4, xPitch = 345, x0 = 96, yPitch = ch + 16, y0 = 12;
   const rowsNeeded = Math.max(2, Math.ceil(Math.max(1,raw.length)/cols));
-  const H = y0 + rowsNeeded*yPitch + 68;
-  const plotBottom = H - 56, plotTop = 14, plotRight = W - R;
+  const H = 636;
 
-  // 日期域
+  // 日期域（给左右边界留余量，避免月初气泡压在Y轴上）
   let minT, maxT;
+  const plotRight0 = W - R;
   if (curMonth !== "all"){
     const [yy,mm] = curMonth.split("-").map(Number);
-    minT = new Date(yy, mm-1, 1).getTime();
-    maxT = new Date(yy, mm, 1).getTime() - 86400000; // 月末
-    if (maxT - minT < 5*86400000){ minT -= 86400000; maxT += 86400000; }
+    minT = new Date(yy, mm-1, 1).getTime() - 1.4*86400000;
+    maxT = new Date(yy, mm, 1).getTime() - 86400000 + 0.4*86400000;
   } else {
     const ts = raw.map(p=>Date.parse(p.date));
     minT = ts.length?Math.min(...ts)-3*86400000:Date.now()-30*86400000;
     maxT = ts.length?Math.max(...ts)+3*86400000:Date.now();
   }
-  // 若过滤后项目为0，仍显示空图提示
-  const x = t => L + (plotRight-L)*(t-minT)/Math.max(1,(maxT-minT));
+  const x = t => L + (plotRight0-L)*(t-minT)/Math.max(1,(maxT-minT));
 
   // 容量域（对数或线性）
   const gws = raw.map(p=>Math.max(0.001, p.gw||0.001));
@@ -378,10 +376,10 @@ function renderTimeline(){
   if (yMode === "log"){
     const lmin = gws.length?Math.log10(Math.min(...gws)): -1.5;
     const lmax = gws.length?Math.log10(Math.max(...gws)): 1.0;
-    const lowLog = Math.min(Math.floor(lmin*2)/2, -1.5); // 默认底到约0.03 GW，与原图0.1刻度略下留空间
+    const lowLog = Math.min(Math.floor(lmin*2)/2, -1.5);
     const hiLog = Math.max(Math.ceil(lmax*2)/2, 1.0);
     yMin = lowLog; yMax = hiLog;
-    yPos = v => plotBottom - (plotBottom-plotTop)*(Math.log10(Math.max(v,0.001)) - yMin)/(yMax-yMin);
+    yPos = v => plotBottom0 - (plotBottom0-plotTop0)*(Math.log10(Math.max(v,0.001)) - yMin)/(yMax-yMin);
     tickVals = [];
     for (let lg = Math.ceil(yMin); lg <= Math.floor(yMax); lg++){
       const sup = lg===0?"⁰":lg===1?"¹":lg===-1?"⁻¹":lg===-2?"⁻²":String(lg);
@@ -390,52 +388,74 @@ function renderTimeline(){
   } else {
     const mx = niceNum(Math.max(...gws,1)*1.1);
     yMin = 0; yMax = mx;
-    yPos = v => plotBottom - (plotBottom-plotTop)*v/mx;
+    yPos = v => plotBottom0 - (plotBottom0-plotTop0)*v/mx;
     tickVals = [0,0.25,0.5,0.75,1].map(t=>({v:mx*t, lab:String(parseFloat((mx*t).toFixed(2)))}));
   }
 
-  // 气泡位置（严格真实日期+容量坐标，不做假抖动）
-  const bubbles = raw.map(p=>({p, bx:x(Date.parse(p.date)), by:yPos(p.gw)}));
+  const maxGwAll = gws.length?Math.max(...gws):8;
+  const bubbles = raw.map(p=>({p, bx:x(Date.parse(p.date)), by:0}));
+  // 先按固定绘图高算 yPos（plotBottom0 在定义前声明）——用临时高度计算再展开到最终高度
+  let plotTop = 14, plotBottom = 570;
+  const plotBottom0 = 570, plotTop0 = plotTop, plotRight = plotRight0;
+  plotBottom = plotBottom0; bubbles.forEach(b=>{ b.by = yPos(b.p.gw); });
 
-  // 贪心网格槽位排布注释卡（先大项目后小项目）
-  const occupied = [];
-  const slots = [];
-  for (let r=0; r<rowsNeeded; r++) for (let c=0; c<cols; c++) slots.push({x:x0+c*xPitch, y:y0+r*yPitch, used:false});
-
-  function overlaps(a,b,pad){
+  function rectOverlap(a,b,pad){
     return !(a.x+a.w+pad<=b.x || b.x+b.w+pad<=a.x || a.y+a.h+pad<=b.y || b.y+b.h+pad<=a.y);
   }
+  function circleHitsRect(bx,by,r,rect){
+    const nx = Math.max(rect.x, Math.min(bx, rect.x+rect.w));
+    const ny = Math.max(rect.y, Math.min(by, rect.y+rect.h));
+    return Math.hypot(bx-nx, by-ny) < r;
+  }
+
+  // 围绕气泡生成候选卡片位置（8方向 × 多档距离 + 全图细网格兜底），硬性避开所有气泡与已放卡片
+  const occupied = [];
   const placed = bubbles.map(b=>{
-    let best=null, bestCost=1e18;
-    for (const s of slots){
-      if (s.used) continue;
-      const rect = {x:s.x, y:s.y, w:cw, h:ch};
-      if (rect.x+rect.w > plotRight-4 || rect.y+rect.h > plotBottom-6) continue;
-      let ok = true;
-      for (const o of occupied) if (overlaps(rect,o,8)){ ok=false; break; }
-      if (!ok) continue;
-      const cx = rect.x+rect.w/2, cy = rect.y+rect.h/2;
-      const dist2 = (cx-b.bx)*(cx-b.bx) + (cy-b.by)*(cy-b.by);
-      // 任何气泡（含自身气泡）都不得被卡片矩形盖住
-      let bubblePenalty = 0;
-      bubbles.forEach(ob=>{
-        const rOb = bubbleR(ob.p.gw, gws.length?Math.max(...gws):8) + 14;
-        const nearX = Math.max(rect.x, Math.min(ob.bx, rect.x+rect.w));
-        const nearY = Math.max(rect.y, Math.min(ob.by, rect.y+rect.h));
-        if (Math.hypot(ob.bx-nearX, ob.by-nearY) < rOb) bubblePenalty += 600000;
-      });
-      const cost = Math.sqrt(dist2) + bubblePenalty;
-      if (cost < bestCost){ bestCost=cost; best=rect; }
+    const p = b.p, rB = bubbleR(p.gw, maxGwAll);
+    const cands = [];
+    const angles = [0, 45, -45, 90, -90, 135, -135, 180];
+    for (const deg of angles){
+      const rad = deg*Math.PI/180;
+      for (const extra of [14, 34, 60, 95, 140]){
+        const cx = b.bx + Math.cos(rad)*(rB + extra + cw*0.42);
+        const cy = b.by + Math.sin(rad)*(rB + extra + ch*0.62);
+        cands.push({x: cx - cw/2, y: cy - ch/2});
+      }
     }
-    if (!best){
-      // 兜底：找第一个空槽位
-      const s = slots.find(s=>!s.used) || slots[0];
-      best = {x:s.x, y:s.y, w:cw, h:ch};
+    for (let gx = L+8; gx <= plotRight-cw-8; gx += 95){
+      for (let gy = plotTop+4; gy <= plotBottom-ch-6; gy += Math.round(ch*0.55)){
+        cands.push({x:gx, y:gy});
+      }
     }
-    occupied.push(best);
-    const s = slots.find(s=>Math.abs(s.x-best.x)<1 && Math.abs(s.y-best.y)<1);
-    if (s) s.used = true;
-    return {p:b.p, bx:b.bx, by:b.by, rect:best};
+    let best = null, bestScore = 1e18, bestSoft = null, bestSoftScore = 1e18;
+    const seenXY = new Set();
+    for (let c of cands){
+      const rx = Math.max(L+5, Math.min(plotRight-cw-5, Math.round(c.x)));
+      const ry = Math.max(plotTop+2, Math.min(plotBottom-ch-6, Math.round(c.y)));
+      const key = rx+","+ry;
+      if (seenXY.has(key)) continue;
+      seenXY.add(key);
+      const rect = {x:rx, y:ry, w:cw, h:ch};
+      if (rect.y+rect.h > plotBottom-8) continue;
+      let cardHit = false;
+      for (const o of occupied) if (rectOverlap(rect,o,9)){ cardHit=true; break; }
+      if (cardHit) continue;
+      let hitBubbles = 0;
+      for (const ob of bubbles){
+        const rob = bubbleR(ob.p.gw, maxGwAll) + 6;
+        if (circleHitsRect(ob.bx, ob.by, rob, rect)) hitBubbles++;
+      }
+      const cx = rx+cw/2, cy = ry+ch/2;
+      const dist = Math.hypot(cx-b.bx, cy-b.by);
+      if (hitBubbles === 0){
+        if (dist < bestScore){ bestScore=dist; best=rect; }
+      } else {
+        if (dist + hitBubbles*5000 < bestSoftScore){ bestSoftScore=dist+hitBubbles*5000; bestSoft=rect; }
+      }
+    }
+    const chosen = best || bestSoft || {x:L+10, y:plotBottom-ch-10, w:cw, h:ch};
+    occupied.push(chosen);
+    return {p:p, bx:b.bx, by:b.by, rect:chosen};
   });
 
   // SVG 构建
@@ -452,9 +472,15 @@ function renderTimeline(){
     svg += `<text x="${L-9}" y="${yy+5}" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${t.lab}</text>`;
   });
   // X 轴刻度（约6个刻度）
-  const nTicks = 6;
   const ticks = [];
-  for (let i=0;i<=nTicks;i++) ticks.push(minT + (maxT-minT)*i/nTicks);
+  if (curMonth !== "all"){
+    const [yy,mm] = curMonth.split("-").map(Number);
+    const lastDay = new Date(yy,mm,0).getDate();
+    [1,5,10,15,20,25,lastDay].filter((v,i,a)=>a.indexOf(v)===i && v<=lastDay).forEach(dd=>ticks.push(new Date(yy,mm-1,dd).getTime()));
+  } else {
+    const nTicks = 6;
+    for (let i=0;i<=nTicks;i++) ticks.push(minT + (maxT-minT)*i/nTicks);
+  }
   ticks.forEach((tt,idx)=>{
     const xx = x(tt), d = new Date(tt);
     const lab = curMonth!=="all" ? `${d.getMonth()+1}月${d.getDate()}日` : `${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
