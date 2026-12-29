@@ -2,7 +2,7 @@
   "meta": {
     "title": "全球AI数据中心项目暂停 / 推迟全景图",
     "subtitle": "按公开披露信息整理｜区分停工、延期、审批冻结、融资拖延与客户退出",
-    "asof": "2026-12-29 10:02",
+    "asof": "2026-12-29 10:03",
     "month_default": "2026-12",
     "schedule_desc": "每 2 天自动巡检一次（09:50，Windows 任务 AIDCTrackerUpdate）",
     "online_url": "https://amiya866.github.io/ai-dc-tracker/",
@@ -111,7 +111,7 @@
     {
       "id": "lordstown-demo",
       "name": "Lordstown示范项目",
-      "short_name": "Lordstown示范项目",
+      "short_name": "Lordstown项目",
       "date": "2026-12-12",
       "location": "美国俄亥俄",
       "gw": 0.042,
@@ -636,6 +636,14 @@
   },
   "run_log": [
     {
+      "time": "2026-12-29 10:02:33",
+      "new_pending": 0,
+      "pool_n": 22,
+      "poster_ok": true,
+      "deployed": true,
+      "reminded": false
+    },
+    {
       "time": "2026-12-29 10:00:13",
       "new_pending": 0,
       "pool_n": 22,
@@ -662,9 +670,9 @@
   ],
   "remind_history": [],
   "status": {
-    "last_check": "2026-12-29 10:02:33",
+    "last_check": "2026-12-29 10:03:55",
     "next_check": "每 2 天 09:50",
-    "last_deploy": "2026-12-29 10:02 构建完成",
-    "last_remind": "2026-12-29 10:02 无新触发"
+    "last_deploy": "2026-12-29 10:03 构建完成",
+    "last_remind": "2026-12-29 10:03 无新触发"
   }
 }
