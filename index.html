@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>全球AI数据中心项目暂停 / 推迟全景跟踪面板</title>
+<style>
+  :root{
+    --bg:#eef3fa; --card:#ffffff; --line:#d4deed; --ink:#17253d; --ink2:#45536b; --muted:#758199;
+    --blue-hdr:#2d5f93; --blue-deep:#0d2b52; --kpi-bg:#eaf2fc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;font-size:14px;line-height:1.55}
+  a{color:#1d5fd6;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1520px;margin:0 auto;padding:18px 22px 50px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;margin-bottom:14px}
+  .btn{background:#fff;border:1px solid #c8d5e8;border-radius:7px;padding:6px 12px;font-size:12.5px;color:#1e3352;cursor:pointer;font-weight:600}
+  .btn:hover{border-color:#2d5f93;color:#2d5f93}
+  .btn.primary{background:var(--blue-hdr);color:#fff;border-color:var(--blue-hdr)}
+  .btn.sm{padding:3px 9px;font-size:12px}
+  .btn.danger{color:#c62828;border-color:#f0b4b4}
+  .row-flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .poster{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 28px 18px;box-shadow:0 2px 10px rgba(13,43,82,.04)}
+  .p-title-row{display:flex;align-items:flex-start;gap:16px;border-left:9px solid #1d4f8c;padding-left:18px;margin-bottom:16px}
+  .p-title-row h1{margin:0;font-size:36px;line-height:1.25;color:#0d2b52;font-weight:900;letter-spacing:-.3px}
+  .p-title-row .sub{font-size:21px;color:#4b5b73;margin-top:7px;font-weight:500}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:12px}
+  .kpi-b{background:var(--kpi-bg);border-radius:9px;padding:13px 18px;display:flex;align-items:center;gap:13px}
+  .kpi-b svg{width:32px;height:32px;flex:none;stroke:#1d5fa8;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .kpi-b .txt{font-size:21px;color:#102a4c;font-weight:600}
+  .kpi-b .txt b{font-size:25px;font-weight:900;color:#071d3b;margin:0 3px}
+  .note-bar{background:#dcebf9;color:#1b375c;border-radius:6px;padding:7px 14px;font-size:14.5px;text-align:center;margin-bottom:16px;font-weight:500}
+  .sec-bar{background:linear-gradient(90deg,#2b5d91,#3c76ad);color:#fff;font-weight:800;font-size:20px;padding:7px 14px;border-radius:7px 7px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .sec-bar .sm-sub{font-size:13px;font-weight:500;opacity:.92}
+  .sec-body{border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:12px 14px;background:#fff;margin-bottom:16px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:#f7faff;border:1px solid var(--line);border-bottom:none;border-radius:7px 7px 0 0}
+  .filters+.sec-body{margin-top:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+  .chip{padding:4px 11px;border-radius:6px;border:1px solid #c9d6e8;background:#fff;color:#334155;font-size:12.5px;cursor:pointer;font-weight:600}
+  .chip.active{background:var(--blue-hdr);color:#fff;border-color:var(--blue-hdr)}
+  .bottom-grid{display:grid;grid-template-columns: 0.94fr 1.85fr 0.88fr;gap:14px;align-items:start}
+  table.tbl-detail{table-layout:fixed}
+  table.tbl-detail th, table.tbl-detail td{padding:8px 6px}
+  .nw{white-space:nowrap}
+  .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bottom-grid .sec-body{padding:10px}
+  .bottom-grid .sec-bar{font-size:18px;padding:6px 11px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:8px 7px;border-bottom:1px solid #dde5f0;text-align:center;vertical-align:middle}
+  th{background:#eef3fa;color:#1d3352;font-weight:700;font-size:12.5px;white-space:nowrap}
+  td:first-child, td.l{text-align:left}
+  tbody tr.row-main:hover{background:#f5f9ff;cursor:pointer}
+  tr.row-main.selected{background:#eaf2ff}
+  .st-pill{display:inline-block;color:#fff;font-weight:700;border-radius:5px;padding:2px 8px;font-size:11.5px;line-height:1.35;white-space:nowrap}
+  .detail-tr td{background:#f7faff;text-align:left;padding:10px 12px;font-size:12px;color:#2b3c55;line-height:1.65}
+  .legend-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:#1f2d42;line-height:1.45}
+  .leg-dot{width:20px;height:20px;border-radius:50%;flex:none;margin-top:1px;border:1.5px solid rgba(0,0,0,.15)}
+  .foot-notes{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;border-top:2px solid #2b5d91;margin-top:14px;padding-top:10px;font-size:13.5px;color:#1e2f47;font-weight:500;line-height:1.5}
+  .meta-line{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap;gap:8px}
+  .panel-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:18px}
+  .panel-card h2{margin:0 0 6px;font-size:19px;color:#102a4c}
+  .pend-item{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-top:9px;background:#fafcff}
+  .inp, select.inp{border:1px solid #c4d1e3;border-radius:6px;padding:6px 9px;font-size:13px;width:100%;font-family:inherit;background:#fff}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .form-grid .full{grid-column:1 / -1}
+  label.fl{display:block;font-size:12px;color:#475569;font-weight:600;margin-bottom:3px}
+  dialog{border:1px solid #c8d5e8;border-radius:14px;padding:20px 24px;width:min(760px,94vw);box-shadow:0 18px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  .toast{position:fixed;right:20px;bottom:20px;background:#102a4c;color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;z-index:999;pointer-events:none;max-width:420px}
+  .toast.show{opacity:1;transform:translateY(0)}
+  ul.clean-list{padding-left:18px;margin:8px 0;font-size:13px;color:#334155}
+  ul.clean-list li{margin-bottom:6px}
+  body.poster-mode{background:#fff}
+  body.poster-mode .wrap{max-width:none;padding:0}
+  body.poster-mode .no-poster{display:none!important}
+  body.poster-mode .poster{width:1560px;margin:0 auto;border:none;border-radius:0;box-shadow:none;padding:26px 28px 20px}
+  body.poster-mode .bottom-grid{grid-template-columns: 0.92fr 1.88fr 0.86fr}
+  @media(max-width:1150px){.bottom-grid{grid-template-columns:1fr}.kpi-strip{grid-template-columns:1fr 1fr}.p-title-row h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar no-poster">
+    <div class="row-flex">
+      <b style="color:#102a4c">操作台</b>
+      <button class="btn primary" onclick="openModal(null)">+ 新增项目</button>
+      <button class="btn" onclick="downloadPoster()">下载高清全景海报 PNG</button>
+      <button class="btn" onclick="exportReview()">导出修改 JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importReview(event)">
+      <button class="btn" onclick="resetLocal()">恢复线上默认</button>
+    </div>
+    <div class="row-flex" style="font-size:12px;color:var(--muted)">
+      <span>本机浏览器改动即时预览；运行 <code>python D:\Kimi\ai-dc-tracker\_ai_dc_update.py --apply-review 导出文件.json</code> 固化上线</span>
+      <a href="https://amiya866.github.io/" style="font-weight:700">研究总台 ↗</a>
+    </div>
+  </div>
+
+  <!-- 海报主容器：导出 PNG 时只截这一块 -->
+  <div class="poster" id="posterBox">
+    <div class="p-title-row">
+      <div>
+        <h1 id="pTitle">2026年12月全球AI数据中心项目暂停 / 推迟全景图</h1>
+        <div class="sub" id="pSub">按公开披露信息整理｜区分停工、延期、审批冻结、融资拖延与客户退出</div>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-b">
+        <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg>
+        <div class="txt" id="kpi1">纳入统计项目：<b>6</b>个</div>
+      </div>
+      <div class="kpi-b">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="15" width="18" height="6" rx="1.5"/><path d="M7 6h.01M7 18h.01M11 6h6M11 18h6"/></svg>
+        <div class="txt" id="kpi2">披露容量合计：<b>17.95</b> GW</div>
+      </div>
+      <div class="kpi-b">
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <div class="txt" id="kpi3">8 GW级项目：<b>2</b>个</div>
+      </div>
+      <div class="kpi-b">
+        <svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V10l6-5v16M12 21V8l6 4v9M4 6l5-4"/></svg>
+        <div class="txt" id="kpi4">施工暂停项目：<b>2</b>个</div>
+      </div>
+    </div>
+
+    <div class="note-bar">注：容量口径混合了IT负荷、园区总供电规模与示范设施规模，不能直接视为同口径可加总的实际停工算力。</div>
+
+    <div class="filters no-poster" id="timelineFilters"></div>
+    <div class="sec-bar" style="border-radius:7px" id="tlSecBar">项目时间线 <span style="font-size:16px;font-weight:600;margin-left:8px">（按规模展示，气泡大小≈容量）</span><span class="sm-sub" id="tlHint" style="margin-left:auto"></span></div>
+    <div class="sec-body" id="tlBody" style="border-radius:0 0 8px 8px;margin-bottom:16px">
+      <div id="timelineSvg"></div>
+    </div>
+
+    <div class="bottom-grid">
+      <div>
+        <div class="sec-bar">按披露容量排序<span class="sm-sub">仅代表披露规模</span></div>
+        <div class="sec-body"><div id="barSvg"></div></div>
+      </div>
+      <div>
+        <div class="sec-bar">项目明细表<span class="sm-sub no-poster" id="tblSub"></span></div>
+        <div class="sec-body" style="overflow-x:auto">
+          <table class="tbl-detail" id="detailTable">
+            <colgroup><col style="width:16.5%"><col style="width:6.5%"><col style="width:11.5%"><col style="width:14.5%"><col style="width:9.5%"><col style="width:20%"><col style="width:21.5%"></colgroup>
+            <thead><tr>
+              <th style="cursor:pointer" onclick="setSort('name')">项目</th>
+              <th style="cursor:pointer" onclick="setSort('date')">日期</th>
+              <th>地区</th>
+              <th>状态</th>
+              <th style="cursor:pointer" onclick="setSort('gw')">容量</th>
+              <th>投资额/备注</th>
+              <th>主要卡点</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="sec-bar">状态图例</div>
+        <div class="sec-body" id="legendBox"></div>
+      </div>
+    </div>
+
+    <div class="foot-notes">
+      <div><b>注1：统计口径：</b>仅纳入所选周期内公开披露、且披露 MW/GW 规模的暂停、延期、冻结或融资拖延项目。</div>
+      <div><b>注2：方法说明：</b>不同项目的“容量”可能对应 IT 负荷、园区总供电或示范设施规模；投资额也可能对应单项目、单期或整体计划，横向比较需谨慎。</div>
+    </div>
+    <div class="meta-line">
+      <span id="metaSource">来源：公开披露整理；初始 6 项由用户全景图核对补充出处</span>
+      <span id="metaAsof"></span>
+    </div>
+  </div>
+
+  <div class="panel-card no-poster">
+    <h2>口径与队列级背景观察（不并入项目容量加总）</h2>
+    <div style="font-size:12.5px;color:var(--muted)">电网审核批次核减、单项目后续事故等属于不同统计层级，单独列示以避免重复计算或夸大月度停工容量。</div>
+    <ul class="clean-list" id="bgEventList"></ul>
+  </div>
+
+  <div class="panel-card no-poster">
+    <div class="row-flex" style="justify-content:space-between">
+      <div>
+        <h2>自动巡检 · 待核项目线索池</h2>
+        <div style="font-size:12.5px;color:var(--muted)">每 2 天自动抓取公开新闻中涉及数据中心暂停/延期/审批/融资推迟的条目。<b>未经人工确认不会直接计入正式 KPI 和容量合计</b>——因为新闻里的 MW/GW 常把燃气配套电源、远期园区与当期 IT 负荷混写。</div>
+      </div>
+      <div class="row-flex">
+        <button class="chip active" onclick="setPFilter('all',this)">全部待核</button>
+        <button class="chip" onclick="setPFilter('cap',this)">含容量数字</button>
+        <button class="chip" onclick="setPFilter('related',this)">关联已列项目</button>
+      </div>
+    </div>
+    <div id="pendingBox"></div>
+  </div>
+
+  <div class="panel-card no-poster">
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px">
+      <div>
+        <h2>更新与提醒机制</h2>
+        <ul class="clean-list">
+          <li><b>自动巡检：</b><span id="schedText"></span>（Windows 任务 <code>AIDCTrackerUpdate</code>，与锡监控错峰 10 分钟）。</li>
+          <li><b>全量更新内容：</b>4 组中英文新闻检索（Google News RSS 经代理 + 代理断开自动拉起 Clash 兜底）、待核候选归类与容量提示解析；正式项目 KPI/图表按当前选定月份与筛选自动重算。</li>
+          <li><b>更新时提醒（无事不打扰）：</b>出现高分新推迟/暂停候选线索（含明确 MW/GW 或 GW 级体量）或正式项目状态（灯色分类）发生变化时，发送<b>本机 45 秒自动关闭弹窗</b>并写入 <code>reminders\</code> 存档。放入 <code>~/.kimi-work/_feishu_webhook.txt</code> 或 <code>_bark_url.txt</code> 后自动同步飞书/Bark。</li>
+          <li><b>命令行：</b>手动全量更新 <code>python _ai_dc_update.py</code>；仅重出海报并打开 <code>python _ai_dc_update.py --poster-only</code>；测试弹窗 <code>--test-notify</code>。</li>
+          <li><b>怎么核对原图/单条项目口径：</b>点击明细表任意一行展开，可查看完整容量口径注记、最新进展、来源链接，并可点「编辑」修改任何字段（如把 MW 改成 GW 或修正容量数值）。</li>
+        </ul>
+      </div>
+      <div>
+        <h2>最近巡检日志</h2>
+        <ul class="clean-list" id="runLogList"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="editModal">
+  <div class="row-flex" style="justify-content:space-between;margin-bottom:12px">
+    <h3 style="margin:0;color:#102a4c" id="modalTitle">新增项目</h3>
+    <button class="btn sm" onclick="document.getElementById('editModal').close()">关闭 ×</button>
+  </div>
+  <input type="hidden" id="f_id">
+  <input type="hidden" id="f_from_pending" value="">
+  <div class="form-grid">
+    <div class="full"><label class="fl">项目名称 *</label><input class="inp" id="f_name"></div>
+    <div><label class="fl">图内简称（条形图左标签）</label><input class="inp" id="f_short"></div>
+    <div><label class="fl">披露/事件日期 *</label><input class="inp" type="date" id="f_date"></div>
+    <div><label class="fl">国家 / 地区</label><input class="inp" id="f_loc"></div>
+    <div><label class="fl">状态分类</label><select class="inp" id="f_status"></select></div>
+    <div><label class="fl">披露容量数值 *</label><input class="inp" type="number" step="0.001" min="0.0001" id="f_cap"></div>
+    <div><label class="fl">容量单位</label><select class="inp" id="f_unit"><option value="MW">MW</option><option value="GW">GW</option></select></div>
+    <div><label class="fl">投资额 / 备注列文字</label><input class="inp" id="f_invest" placeholder="如 690亿美元 或 未披露"></div>
+    <div><label class="fl">来源链接 URL</label><input class="inp" id="f_url" placeholder="https://..."></div>
+    <div class="full"><label class="fl">关键说明（显示在气泡注释卡上，建议 ≤40 字）</label><input class="inp" id="f_key"></div>
+    <div class="full"><label class="fl">主要卡点（明细表最后一列）</label><input class="inp" id="f_blocker"></div>
+    <div class="full"><label class="fl">容量口径注记（展开明细时显示，说明是 IT / 园区总供电 / 远期规划）</label><textarea class="inp" id="f_scope" rows="2"></textarea></div>
+    <div class="full"><label class="fl">最新进展跟踪（恢复复工 / 融资落地 / 审批结果等）</label><textarea class="inp" id="f_prog" rows="2"></textarea></div>
+  </div>
+  <div class="row-flex" style="justify-content:flex-end;margin-top:14px">
+    <button class="btn" onclick="document.getElementById('editModal').close()">取消</button>
+    <button class="btn primary" onclick="saveModal()">保存项目</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script src="data.js?v=20261229095913"></script>
+<script>
+const DATA = window.AIDC_DATA;
+const LS_KEY = "ai_dc_tracker_local_v1";
+let localState = {allProjects:null, ignoredPending:[]};
+try { const s = localStorage.getItem(LS_KEY); if (s) localState = Object.assign(localState, JSON.parse(s)); } catch(e){}
+function saveLocal(){ localStorage.setItem(LS_KEY, JSON.stringify(localState)); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("show"),3500); }
+function effProjects(){ return localState.allProjects !== null ? localState.allProjects.slice() : DATA.projects.slice(); }
+function setEffProjects(list){ localState.allProjects = list; saveLocal(); }
+
+const IS_POSTER = location.search.indexOf("poster=1") >= 0;
+if (IS_POSTER) document.body.classList.add("poster-mode");
+
+let curMonth = DATA.meta.month_default || "2026-12";
+let curStatus = "all";
+let yMode = "log";
+let sortKey = "date", sortDir = 1;
+let selectedId = null, expandedId = null;
+let pFilter = "all";
+
+const ST = DATA.statuses;
+const MONTH_NAMES = {"01":"1","02":"2","03":"3","04":"4","05":"5","06":"6","07":"7","08":"8","09":"9","10":"10","11":"11","12":"12"};
+
+function monthProjects(){
+  const all = effProjects();
+  if (curMonth === "all") return all;
+  return all.filter(p => (p.date || "").slice(0,7) === curMonth);
+}
+function visibleProjects(){
+  return monthProjects().filter(p => curStatus === "all" || p.status === curStatus);
+}
+function fmtCapLabel(gw, given){
+  if (given) return given;
+  if (gw < 1) return Math.round(gw*1000) + " MW";
+  return String(parseFloat(gw.toFixed(3))) + " GW";
+}
+
+function renderHeaderAndKpis(){
+  const list = monthProjects();
+  const gwSum = list.reduce((s,p)=>s+(p.gw||0),0);
+  const n8 = list.filter(p=>(p.gw||0)>=7.5).length;
+  const np = list.filter(p=>p.status==="pause").length;
+  let titleMonth = "";
+  if (curMonth === "all") titleMonth = "全球（滚动）";
+  else { const [y,m] = curMonth.split("-"); titleMonth = `${y}年${Number(m)}月`; }
+  document.getElementById("pTitle").textContent = `${titleMonth}${titleMonth.endsWith("）")?"":"全球"}AI数据中心项目暂停 / 推迟全景图`.replace("月全球","月全球").replace("全球AI", curMonth==="all"?"全球 AI":"全球AI");
+  if (curMonth !== "all") document.getElementById("pTitle").textContent = `${titleMonth}全球AI数据中心项目暂停 / 推迟全景图`;
+  else document.getElementById("pTitle").textContent = `全球AI数据中心项目暂停 / 推迟全景图（跨月滚动跟踪）`;
+  document.getElementById("kpi1").innerHTML = `纳入统计项目：<b>${list.length}</b>个`;
+  document.getElementById("kpi2").innerHTML = `披露容量合计：<b>${gwSum.toFixed(2)}</b> GW`;
+  document.getElementById("kpi3").innerHTML = `8 GW级项目：<b>${n8}</b>个`;
+  document.getElementById("kpi4").innerHTML = `施工暂停项目：<b>${np}</b>个`;
+  document.getElementById("metaAsof").textContent = `数据/海报构建时间：${DATA.meta.asof} ｜ 自动巡检周期：每 2 天`;
+  document.getElementById("schedText").textContent = DATA.meta.schedule_desc;
+}
+
+function renderFilters(){
+  const months = Array.from(new Set(effProjects().map(p=>(p.date||"").slice(0,7)).filter(Boolean))).sort().reverse();
+  let h = `<span style="font-size:12px;color:#52627a;font-weight:600">周期：</span>`;
+  h += `<button class="chip ${curMonth==='all'?'active':''}" onclick="setMonth('all')">全部月份</button>`;
+  h += months.map(m=>`<button class="chip ${curMonth===m?'active':''}" onclick="setMonth('${m}')">${m.replace("-","年")}月</button>`).join("");
+  h += `<span style="font-size:12px;color:#52627a;font-weight:600;margin-left:10px">状态：</span>`;
+  h += `<button class="chip ${curStatus==='all'?'active':''}" onclick="setStatusFilter('all')">全部状态</button>`;
+  h += Object.keys(ST).map(k=>`<button class="chip ${curStatus===k?'active':''}" style="${curStatus===k?`background:${ST[k].color};border-color:${ST[k].color}`:''}" onclick="setStatusFilter('${k}')">${ST[k].label}</button>`).join("");
+  if (!IS_POSTER) {
+    h += `<span style="margin-left:auto"></span><button class="chip ${yMode==='log'?'active':''}" onclick="setYMode('log')">Y轴对数</button><button class="chip ${yMode==='lin'?'active':''}" onclick="setYMode('lin')">Y轴线性</button>`;
+    h += `<button class="chip" onclick="openModal(null)">+ 加一项</button>`;
+  }
+  document.getElementById("timelineFilters").innerHTML = h;
+}
+window.setMonth = function(m){ curMonth=m; renderAllPoster(); };
+window.setStatusFilter = function(s){ curStatus=s; renderAllPoster(); };
+window.setYMode = function(m){ yMode=m; renderTimeline(); renderFilters(); };
+
+// 文字宽度估算换行（CJK=1，ASCII≈0.55）
+function wrapCn(str, maxUnits){
+  str = String(str||"");
+  const lines=[]; let cur="", w=0;
+  for (const ch of str){
+    const cw = ch.charCodeAt(0) > 255 ? 1 : 0.55;
+    if (w + cw > maxUnits && cur){
+      lines.push(cur); cur = ch; w = cw;
+      if (lines.length >= 2) break;
+    } else { cur += ch; w += cw; }
+  }
+  if (lines.length < 2 && cur) lines.push(cur);
+  else if (lines.length >= 2){
+    // 检查是否截断
+    const joined = lines.join("");
+    if (joined.length < str.length) lines[1] = lines[1].slice(0,-1) + "…";
+  }
+  return lines.length?lines:[""];
+}
+
+function renderTimeline(){
+  const raw = visibleProjects().slice().sort((a,b)=>b.gw-a.gw);
+  const W = 1500, L = 88, R = 34, T = 12;
+  const cw = 330;
+  // 卡片高度由最长关键说明决定（统一高度利于网格排版）
+  const keyLinesMap = {};
+  let maxKl = 1;
+  raw.forEach(p=>{
+    const kl = wrapCn("关键说明：" + (p.key_note||""), 23).slice(0,2);
+    keyLinesMap[p.id] = kl; if (kl.length > maxKl) maxKl = kl.length;
+  });
+  const ch = 96 + maxKl*16 + 8;
+  const cols = 4, xPitch = 345, x0 = 96, yPitch = ch + 16, y0 = 12;
+  const rowsNeeded = Math.max(2, Math.ceil(Math.max(1,raw.length)/cols));
+  const H = y0 + rowsNeeded*yPitch + 68;
+  const plotBottom = H - 56, plotTop = 14, plotRight = W - R;
+
+  // 日期域
+  let minT, maxT;
+  if (curMonth !== "all"){
+    const [yy,mm] = curMonth.split("-").map(Number);
+    minT = new Date(yy, mm-1, 1).getTime();
+    maxT = new Date(yy, mm, 1).getTime() - 86400000; // 月末
+    if (maxT - minT < 5*86400000){ minT -= 86400000; maxT += 86400000; }
+  } else {
+    const ts = raw.map(p=>Date.parse(p.date));
+    minT = ts.length?Math.min(...ts)-3*86400000:Date.now()-30*86400000;
+    maxT = ts.length?Math.max(...ts)+3*86400000:Date.now();
+  }
+  // 若过滤后项目为0，仍显示空图提示
+  const x = t => L + (plotRight-L)*(t-minT)/Math.max(1,(maxT-minT));
+
+  // 容量域（对数或线性）
+  const gws = raw.map(p=>Math.max(0.001, p.gw||0.001));
+  let yMin, yMax, yPos, tickVals;
+  if (yMode === "log"){
+    const lmin = gws.length?Math.log10(Math.min(...gws)): -1.5;
+    const lmax = gws.length?Math.log10(Math.max(...gws)): 1.0;
+    const lowLog = Math.min(Math.floor(lmin*2)/2, -1.5); // 默认底到约0.03 GW，与原图0.1刻度略下留空间
+    const hiLog = Math.max(Math.ceil(lmax*2)/2, 1.0);
+    yMin = lowLog; yMax = hiLog;
+    yPos = v => plotBottom - (plotBottom-plotTop)*(Math.log10(Math.max(v,0.001)) - yMin)/(yMax-yMin);
+    tickVals = [];
+    for (let lg = Math.ceil(yMin); lg <= Math.floor(yMax); lg++){
+      const sup = lg===0?"⁰":lg===1?"¹":lg===-1?"⁻¹":lg===-2?"⁻²":String(lg);
+      tickVals.push({v:Math.pow(10,lg), lab:"10"+sup});
+    }
+  } else {
+    const mx = niceNum(Math.max(...gws,1)*1.1);
+    yMin = 0; yMax = mx;
+    yPos = v => plotBottom - (plotBottom-plotTop)*v/mx;
+    tickVals = [0,0.25,0.5,0.75,1].map(t=>({v:mx*t, lab:String(parseFloat((mx*t).toFixed(2)))}));
+  }
+
+  // 气泡位置（严格真实日期+容量坐标，不做假抖动）
+  const bubbles = raw.map(p=>({p, bx:x(Date.parse(p.date)), by:yPos(p.gw)}));
+
+  // 贪心网格槽位排布注释卡（先大项目后小项目）
+  const occupied = [];
+  const slots = [];
+  for (let r=0; r<rowsNeeded; r++) for (let c=0; c<cols; c++) slots.push({x:x0+c*xPitch, y:y0+r*yPitch, used:false});
+
+  function overlaps(a,b,pad){
+    return !(a.x+a.w+pad<=b.x || b.x+b.w+pad<=a.x || a.y+a.h+pad<=b.y || b.y+b.h+pad<=a.y);
+  }
+  const placed = bubbles.map(b=>{
+    let best=null, bestCost=1e18;
+    for (const s of slots){
+      if (s.used) continue;
+      const rect = {x:s.x, y:s.y, w:cw, h:ch};
+      if (rect.x+rect.w > plotRight-4 || rect.y+rect.h > plotBottom-6) continue;
+      let ok = true;
+      for (const o of occupied) if (overlaps(rect,o,8)){ ok=false; break; }
+      if (!ok) continue;
+      const cx = rect.x+rect.w/2, cy = rect.y+rect.h/2;
+      const dist2 = (cx-b.bx)*(cx-b.bx) + (cy-b.by)*(cy-b.by);
+      // 任何气泡（含自身气泡）都不得被卡片矩形盖住
+      let bubblePenalty = 0;
+      bubbles.forEach(ob=>{
+        const rOb = bubbleR(ob.p.gw, gws.length?Math.max(...gws):8) + 14;
+        const nearX = Math.max(rect.x, Math.min(ob.bx, rect.x+rect.w));
+        const nearY = Math.max(rect.y, Math.min(ob.by, rect.y+rect.h));
+        if (Math.hypot(ob.bx-nearX, ob.by-nearY) < rOb) bubblePenalty += 600000;
+      });
+      const cost = Math.sqrt(dist2) + bubblePenalty;
+      if (cost < bestCost){ bestCost=cost; best=rect; }
+    }
+    if (!best){
+      // 兜底：找第一个空槽位
+      const s = slots.find(s=>!s.used) || slots[0];
+      best = {x:s.x, y:s.y, w:cw, h:ch};
+    }
+    occupied.push(best);
+    const s = slots.find(s=>Math.abs(s.x-best.x)<1 && Math.abs(s.y-best.y)<1);
+    if (s) s.used = true;
+    return {p:b.p, bx:b.bx, by:b.by, rect:best};
+  });
+
+  // SVG 构建
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<defs>`;
+  svg += `<filter id="cshadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#0f172a" flood-opacity="0.12"/></filter>`;
+  svg += `<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>`;
+  svg += `</defs>`;
+  // 绘图区背景与网格
+  svg += `<rect x="${L}" y="${plotTop}" width="${plotRight-L}" height="${plotBottom-plotTop}" fill="#fbfcfe" stroke="none"/>`;
+  tickVals.forEach(t=>{
+    const yy = yPos(t.v);
+    svg += `<line x1="${L}" y1="${yy}" x2="${plotRight}" y2="${yy}" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1"/>`;
+    svg += `<text x="${L-9}" y="${yy+5}" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${t.lab}</text>`;
+  });
+  // X 轴刻度（约6个刻度）
+  const nTicks = 6;
+  const ticks = [];
+  for (let i=0;i<=nTicks;i++) ticks.push(minT + (maxT-minT)*i/nTicks);
+  ticks.forEach((tt,idx)=>{
+    const xx = x(tt), d = new Date(tt);
+    const lab = curMonth!=="all" ? `${d.getMonth()+1}月${d.getDate()}日` : `${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    svg += `<line x1="${xx}" y1="${plotBottom}" x2="${xx}" y2="${plotBottom+5}" stroke="#334155"/>`;
+    svg += `<text x="${xx}" y="${plotBottom+23}" text-anchor="middle" font-size="13.5" fill="#1e293b">${lab}</text>`;
+  });
+  svg += `<line x1="${L}" y1="${plotBottom}" x2="${plotRight}" y2="${plotBottom}" stroke="#1e293b" stroke-width="1.5"/>`;
+  svg += `<line x1="${L}" y1="${plotTop}" x2="${L}" y2="${plotBottom}" stroke="#1e293b" stroke-width="1.5"/>`;
+  svg += `<text x="${L + (plotRight-L)/2}" y="${H-10}" text-anchor="middle" font-size="14" fill="#334155">时间（${curMonth==="all"?"跨月滚动":curMonth.replace("-","年")+"月"}）</text>`;
+  svg += `<text x="22" y="${plotTop + (plotBottom-plotTop)/2}" text-anchor="middle" font-size="13.5" fill="#334155" transform="rotate(-90,22,${plotTop + (plotBottom-plotTop)/2})">项目规模（GW，${yMode==="log"?"对数刻度":"线性刻度"}）</text>`;
+
+  // 引线（先画线，气泡后画压住端点）
+  placed.forEach(it=>{
+    const rct = it.rect;
+    // 从卡片最近的边/点连线到气泡中心
+    const cx = rct.x + rct.w/2, cy = rct.y + rct.h/2;
+    const dx = it.bx - cx, dy = it.by - cy;
+    let sx = cx, sy = cy;
+    if (Math.abs(dx/(rct.w/2)) > Math.abs(dy/(rct.h/2))) sx = dx>0 ? rct.x+rct.w : rct.x;
+    else sy = dy>0 ? rct.y+rct.h : rct.y;
+    // 缩短到靠近气泡边缘
+    const dist = Math.hypot(it.bx-sx, it.by-sy) || 1;
+    const rB = bubbleR(it.p.gw, gws.length?Math.max(...gws):8);
+    const ex = it.bx - (it.bx-sx)/dist*(rB+3), ey = it.by - (it.by-sy)/dist*(rB+3);
+    svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>`;
+  });
+
+  // 先画气泡（置于底层），再画卡片，且布局已强制卡片避开气泡
+  placed.forEach(it=>{
+    const p = it.p, st = ST[p.status] || ST.pause;
+    const rB = bubbleR(p.gw, gws.length?Math.max(...gws):8);
+    svg += `<g style="cursor:pointer" onclick="onCardClick('${p.id}')"><circle cx="${it.bx.toFixed(1)}" cy="${it.by.toFixed(1)}" r="${rB.toFixed(1)}" fill="${st.color}" fill-opacity="0.88" stroke="${st.color}" stroke-width="2"><title>${esc(p.name)}｜${esc(capTxtFmt(p))}｜${esc(p.date)}｜${esc(st.label)}</title></circle></g>`;
+  });
+
+  // 注释卡
+  placed.forEach(it=>{
+    const p = it.p, rct = it.rect, st = ST[p.status] || ST.pause;
+    const y0c = rct.y;
+    const capTxt = fmtCapLabel(p.gw, p.cap_label);
+    const investOnCard = /推迟|延期|退出|未披露/.test(p.invest||"") ? false : true;
+    const row3 = investOnCard ? `容量：${capTxt}  |  投资：${p.invest||"未披露"}` : `容量：${capTxt}`;
+    const row3T = fitText(row3, 11.8, rct.w-22);
+    const kl = keyLinesMap[p.id] || [p.key_note||""];
+    const pillW = Math.min(cw-24, String(st.label).length*13 + 24);
+    const [mPart, dPart] = (p.date||"").slice(5).split("-");
+    const dtLab = `${Number(mPart)}/${Number(dPart)}`;
+    const titleShort = fitText(p.name, 13.5, rct.w-80);
+    svg += `<g style="cursor:pointer" onclick="onCardClick('${p.id}')">`;
+    svg += `<rect x="${rct.x}" y="${y0c}" width="${rct.w}" height="${rct.h}" rx="7" fill="#ffffff" stroke="${selectedId===p.id?'#1d5fd6':'#475569'}" stroke-width="${selectedId===p.id?2.5:1.2}" filter="url(#cshadow)"/>`;
+    svg += `<text x="${rct.x+11}" y="${y0c+20}" font-size="13.5" font-weight="700" fill="#0f172a">${esc(titleShort)}</text>`;
+    if (p.url) svg += `<text x="${rct.x+rct.w-9}" y="${y0c+19}" text-anchor="end" font-size="10.5" fill="#2563eb" onclick="event.stopPropagation();window.open('${esc(p.url)}','_blank')">来源↗</text>`;
+    svg += `<text x="${rct.x+11}" y="${y0c+38}" font-size="11.8" fill="#1e293b">📍 ${esc(fitText(p.location,11.8,180))}</text>`;
+    svg += `<text x="${rct.x+rct.w-11}" y="${y0c+38}" text-anchor="end" font-size="11.8" fill="#1e293b">📅 ${esc(dtLab)}</text>`;
+    svg += `<text x="${rct.x+11}" y="${y0c+56}" font-size="11.8" font-weight="600" fill="#1e293b">${esc(row3T)}</text>`;
+    svg += `<rect x="${rct.x+11}" y="${y0c+63}" width="${pillW}" height="20" rx="4" fill="${st.color}"/>`;
+    svg += `<text x="${rct.x+11+pillW/2}" y="${y0c+77.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">${esc(st.label)}</text>`;
+    kl.forEach((line,li)=>{
+      const yyTxt = y0c+98+li*15;
+      if (li===0) svg += `<circle cx="${rct.x+14}" cy="${yyTxt-4}" r="2.5" fill="#334155"/>`;
+      svg += `<text x="${rct.x+21}" y="${yyTxt}" font-size="11.5" font-weight="${li===0?600:400}" fill="#1e293b">${esc(line)}</text>`;
+    });
+    svg += `</g>`;
+  });
+
+  if (!placed.length){
+    svg += `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="20" fill="#64748b">当前筛选条件下暂无项目（可切换月份或清空状态筛选）</text>`;
+  }
+  svg += `</svg>`;
+  document.getElementById("timelineSvg").innerHTML = svg;
+  document.getElementById("tlHint").textContent = `当前显示 ${placed.length}/${monthProjects().length} 项 · 点击卡片或气泡展开明细`;
+}
+function fitText(str, fontSize, maxPx){
+  str = String(str||"");
+  let w = 0;
+  for (let i=0; i<str.length; i++){
+    const cw = str.charCodeAt(i) > 255 ? fontSize : fontSize*0.55;
+    if (w + cw > maxPx) return str.slice(0, i) + "…";
+    w += cw;
+  }
+  return str;
+}
+function capTxtFmt(p){ return fmtCapLabel(p.gw, p.cap_label); }
+function bubbleR(gw, mx){
+  const ratio = mx>0 ? Math.max(0, gw)/mx : 0;
+  return 8 + 21*Math.sqrt(ratio);
+}
+function niceNum(x){ const m=Math.pow(10,Math.floor(Math.log10(x))); return Math.ceil(x/m*2)/2*m; }
+
+window.onCardClick = function(id){
+  selectedId = id;
+  expandedId = expandedId===id ? null : id;
+  renderTimeline(); renderDetailTable();
+  if (!IS_POSTER && expandedId){
+    // 轻微滚动到表格对应行方便查看
+    const row = document.querySelector(`tr[data-pid="${id}"]`);
+    if (row && !IS_POSTER) { /* 保持视线不跳动，仅高亮 */ }
+  }
+};
+
+function renderBars(){
+  const list = visibleProjects().slice().sort((a,b)=>b.gw-a.gw);
+  const n = list.length;
+  const W=440, L=142, R=68, T=18, rowH=38, H=Math.max(170, T+n*rowH+38);
+  const maxGw = n?niceNum(Math.max(...list.map(p=>p.gw),0.1)):1;
+  const x=v=> L+(W-L-R)*v/maxGw;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [0,0.25,0.5,0.75,1].forEach(t=>{
+    const gx=x(maxGw*t);
+    svg+=`<line x1="${gx}" y1="${T}" x2="${gx}" y2="${H-34}" stroke="#dbe3ef" stroke-dasharray="3,3"/>`;
+    svg+=`<text x="${gx}" y="${H-18}" text-anchor="middle" font-size="10.5" fill="#475569">${parseFloat((maxGw*t).toFixed(2))}</text>`;
+  });
+  list.forEach((p,i)=>{
+    const st=ST[p.status]||ST.pause;
+    const yy=T+i*rowH+6;
+    const w=Math.max(2, x(p.gw)-L);
+    const nm=fitText(p.short_name||p.name||"", 10.8, L-16);
+    svg+=`<text x="${L-8}" y="${yy+15}" text-anchor="end" font-size="10.8" fill="#1e293b">${esc(nm)}</text>`;
+    svg+=`<rect x="${L}" y="${yy}" width="${w.toFixed(1)}" height="22" fill="${st.color}" fill-opacity="0.88" stroke="${st.color}"><title>${esc(p.name)}：${esc(fmtCapLabel(p.gw,p.cap_label))}</title></rect>`;
+    svg+=`<text x="${(x(p.gw)+5).toFixed(1)}" y="${yy+15}" font-size="11.5" font-weight="700" fill="#0f172a">${esc(fmtCapLabel(p.gw,p.cap_label))}</text>`;
+  });
+  svg+=`<line x1="${L}" y1="${H-34}" x2="${W-R}" y2="${H-34}" stroke="#334155"/>`;
+  svg+=`<text x="${L+(W-L-R)/2}" y="${H-2}" text-anchor="middle" font-size="11" fill="#475569">容量（GW）</text>`;
+  svg+=`</svg>`;
+  document.getElementById("barSvg").innerHTML=svg;
+}
+
+window.setSort = function(k){
+  if (sortKey===k) sortDir*=-1; else { sortKey=k; sortDir = k==="date"?-1:-1; }
+  renderDetailTable();
+};
+window.toggleRow = function(id){
+  selectedId=id; expandedId = expandedId===id?null:id;
+  renderDetailTable(); renderTimeline();
+};
+
+function renderDetailTable(){
+  let list = visibleProjects().slice();
+  list.sort((a,b)=>{
+    let va=a[sortKey], vb=b[sortKey];
+    if (sortKey==="gw") return (vb-va)*(-sortDir);
+    return String(va||"").localeCompare(String(vb||""))*sortDir;
+  });
+  document.getElementById("tblSub").textContent = `点击表头排序；点击行展开口径/来源/编辑`;
+  let html = list.map(p=>{
+    const st = ST[p.status]||ST.pause;
+    const [yy,mm,dd] = (p.date||"").split("-");
+    const dtShort = `${Number(mm)||""}/${Number(dd)||""}`;
+    const sel = p.id===expandedId;
+    let row = `<tr class="row-main ${selectedId===p.id?'selected':''}" data-pid="${esc(p.id)}" onclick="toggleRow('${esc(p.id)}')">
+      <td class="ell" title="${esc(p.name)}" style="font-weight:600">${esc(p.short_name||p.name)}</td>
+      <td class="nw">${esc(dtShort)}</td>
+      <td class="nw" title="${esc(p.location)}">${esc((p.location||"").replace("美国","").replace("澳大利亚",""))}</td>
+      <td class="nw"><span class="st-pill" style="background:${st.color};font-size:11px;padding:2px 6px">${esc(st.label)}</span></td>
+      <td class="nw" style="font-weight:600">${esc(fmtCapLabel(p.gw,p.cap_label))}</td>
+      <td class="ell" title="${esc(p.invest||"")}">${esc(p.invest||"—")}</td>
+      <td class="ell" title="${esc(p.blocker||"")}">${esc(p.blocker||"—")}</td></tr>`;
+    if (sel){
+      row += `<tr class="detail-tr"><td colspan="7">
+        <b>${esc(p.name)}</b>（完整日期 ${esc(p.date)}）<br>
+        <b>关键说明：</b>${esc(p.key_note||"—")} ｜ <b>容量口径注记：</b>${esc(p.scope_note||"未特别注明，按公开披露容量引用")}<br>
+        <b>最新进展：</b>${esc(p.progress_note||"暂无后续更新记录")}<br>
+        <div class="row-flex no-poster" style="margin-top:6px">
+          ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">查看公开来源：${esc(p.source_label||"原文链接")} ↗</a>`:`<span style="color:#758199">未附来源链接</span>`}
+          <button class="btn sm primary" onclick="event.stopPropagation();openModal('${esc(p.id)}')">编辑此项</button>
+          <button class="btn sm danger" onclick="event.stopPropagation();delProject('${esc(p.id)}')">删除此项</button>
+        </div>
+      </td></tr>`;
+    }
+    return row;
+  }).join("");
+  if (!list.length) html = `<tr><td colspan="7" style="color:#758199;padding:20px">当前筛选无项目</td></tr>`;
+  document.querySelector("#detailTable tbody").innerHTML = html;
+}
+
+function renderLegend(){
+  document.getElementById("legendBox").innerHTML = Object.keys(ST).map(k=>{
+    const s=ST[k];
+    return `<div class="legend-item"><div class="leg-dot" style="background:${s.color}"></div><div><b>${esc(s.label)}</b>：${esc(s.legend)}</div></div>`;
+  }).join("");
+  document.getElementById("bgEventList").innerHTML = (DATA.background_events||[]).map(b=>
+    `<li><b>${esc(b.date)}</b> ｜ <a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a> ｜ <span style="color:#1d4f8c;font-weight:700">${esc(b.capacity_text)}</span><br><span style="font-size:12.5px;color:#52627a">${esc(b.note)}</span></li>`).join("");
+  document.getElementById("runLogList").innerHTML = (DATA.run_log||[]).slice(0,10).map(r=>
+    `<li>${esc(r.time)} ｜ 新增候选线索 ${r.new_pending} 条（池内共 ${r.pool_n} 条）｜ 海报已更新：${r.poster_ok?"是":"否"} ｜ 云端 ${r.deployed?"已上线":"未推"} ｜ ${r.reminded?"已弹窗提醒":"无新信号不打扰"}</li>`).join("") || `<li>初始基线已就绪（6 个项目全部联网核对公开来源），下一轮自动巡检后更新日志。</li>`;
+}
+
+// ---------- 本地增删改 & 审核 JSON ----------
+function findP(id){ return effProjects().find(p=>p.id===id); }
+window.delProject = function(id){
+  const p = findP(id); if (!p) return;
+  const all = effProjects().filter(x=>x.id!==id);
+  setEffProjects(all); selectedId=null; expandedId=null;
+  renderAllPoster(); toast(`已在本机删除「${p.name}」（导出 JSON 并 --apply-review 后从线上移除）`);
+};
+
+window.openModal = function(id, prefill){
+  document.getElementById("f_id").value = id || "";
+  document.getElementById("f_from_pending").value = prefill && prefill.pendingId ? prefill.pendingId : "";
+  document.getElementById("f_status").innerHTML = Object.keys(ST).map(k=>`<option value="${k}">${ST[k].label}</option>`).join("");
+  const p = id ? findP(id) : null;
+  const src = p || prefill || {};
+  document.getElementById("modalTitle").textContent = p ? `编辑项目：${p.name}` : (src.pendingId ? "将候选线索转为正式项目（请核对容量口径）" : "新增项目");
+  document.getElementById("f_name").value = src.name || "";
+  document.getElementById("f_short").value = src.short_name || (src.name||"").slice(0,16);
+  document.getElementById("f_date").value = src.date || new Date().toISOString().slice(0,10);
+  document.getElementById("f_loc").value = src.location || "未注明";
+  document.getElementById("f_status").value = src.status || "delay";
+  const gw = src.gw || (src.gw_hint ? src.gw_hint : null);
+  if (gw !== null && gw !== undefined){
+    if (gw < 1){ document.getElementById("f_cap").value = Math.round(gw*1000*100)/100; document.getElementById("f_unit").value="MW"; }
+    else { document.getElementById("f_cap").value = gw; document.getElementById("f_unit").value="GW"; }
+  } else { document.getElementById("f_cap").value = 0.4; document.getElementById("f_unit").value="MW"; }
+  if (!p && !gw) { document.getElementById("f_cap").value = 400; document.getElementById("f_unit").value="MW"; }
+  document.getElementById("f_invest").value = src.invest || "未披露";
+  document.getElementById("f_url").value = src.url || "";
+  document.getElementById("f_key").value = src.key_note || (src.title ? src.title.slice(0,38) : "");
+  document.getElementById("f_blocker").value = src.blocker || "";
+  document.getElementById("f_scope").value = src.scope_note || "";
+  document.getElementById("f_prog").value = src.progress_note || "";
+  document.getElementById("editModal").showModal();
+};
+
+window.saveModal = function(){
+  const id = document.getElementById("f_id").value;
+  const name = document.getElementById("f_name").value.trim();
+  const date = document.getElementById("f_date").value;
+  const capNum = parseFloat(document.getElementById("f_cap").value);
+  const unit = document.getElementById("f_unit").value;
+  if (!name || !date || !(capNum>0)){ alert("请填写项目名称、日期与大于0的容量数值"); return; }
+  const gw = unit==="MW" ? capNum/1000 : capNum;
+  const pid = id || ("custom-" + Date.now().toString(36));
+  const obj = {
+    id: pid,
+    name, short_name: document.getElementById("f_short").value.trim() || name.slice(0,14),
+    date, location: document.getElementById("f_loc").value.trim() || "未注明",
+    gw: Math.round(gw*10000)/10000,
+    cap_label: unit==="MW" ? (Math.round(capNum*100)/100)+" MW" : (Math.round(capNum*1000)/1000)+" GW",
+    invest: document.getElementById("f_invest").value.trim() || "未披露",
+    status: document.getElementById("f_status").value,
+    key_note: document.getElementById("f_key").value.trim(),
+    blocker: document.getElementById("f_blocker").value.trim(),
+    url: document.getElementById("f_url").value.trim(),
+    scope_note: document.getElementById("f_scope").value.trim(),
+    progress_note: document.getElementById("f_prog").value.trim(),
+    source_label: id ? (findP(id).source_label||"人工编辑") : "人工审核录入",
+    origin: id ? (findP(id).origin||"") : "人工审核录入"
+  };
+  const list = effProjects();
+  const idx = list.findIndex(x=>x.id===pid);
+  if (idx>=0) list[idx]=obj; else list.push(obj);
+  setEffProjects(list);
+  const fromPend = document.getElementById("f_from_pending").value;
+  if (fromPend){
+    localState.ignoredPending.push(fromPend); saveLocal(); renderPending();
+  }
+  document.getElementById("editModal").close();
+  curMonth = obj.date.slice(0,7);
+  renderAllPoster();
+  toast("已保存到本机预览。要让云端与自动海报也采用，请「导出修改 JSON」后运行 --apply-review");
+};
+
+function downloadJson(obj, fname){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+window.exportReview = function(){
+  const out = {exported_at:new Date().toISOString(), replace_projects:true, projects:effProjects(), ignoredPending:localState.ignoredPending};
+  downloadJson(out, "ai_dc_review.json");
+  toast("已导出 ai_dc_review.json，运行 --apply-review 即可上线并刷新海报");
+};
+window.importReview = function(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const j=JSON.parse(r.result); if(j.projects){ setEffProjects(j.projects); if(j.ignoredPending) localState.ignoredPending=j.ignoredPending; saveLocal(); renderAllPoster(); renderPending(); toast("已导入项目清单到本机预览"); } }catch(err){ alert("导入失败:"+err); } };
+  r.readAsText(f); e.target.value="";
+};
+window.resetLocal = function(){
+  localState = {allProjects:null, ignoredPending:[]}; saveLocal(); renderAllPoster(); renderPending(); toast("已恢复线上默认项目数据");
+};
+window.downloadPoster = function(){
+  // 直接拉取随部署更新的 poster.png（含当前线上基线）；若本机有未固化修改则提示可用本地导出脚本
+  window.open("./poster.png?t=" + Date.now(), "_blank");
+  if (localState.allProjects !== null) toast("已打开线上最新海报；若含本机未固化修改，请先 --apply-review 或本地跑 --poster-only");
+};
+
+// ---------- 待核线索池 ----------
+window.setPFilter = function(k, el){
+  pFilter=k;
+  el.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  renderPending();
+};
+window.ignorePend = function(pid){
+  localState.ignoredPending.push(pid); saveLocal(); renderPending();
+};
+window.adoptPend = function(pid){
+  const c = (DATA.pending||[]).find(x=>x.id===pid); if(!c) return;
+  openModal(null, {
+    pendingId: pid, name: c.short_title || c.title.slice(0,28), date: (c.date||"").slice(0,10),
+    location: c.region_guess || "待核实", status: c.status_guess || "delay",
+    gw_hint: c.gw_hint || null, url: c.url, key_note: c.title.slice(0,36),
+    blocker: c.blocker_guess || "公开线索待核", scope_note: c.capacity_snippets ? "新闻中提取的容量片段：" + c.capacity_snippets.join("；") + "（采纳前请务必确认口径是IT负荷、园区总容量还是电源规模）" : ""
+  });
+};
+window.editRelatedPend = function(pid, projId){
+  const c = (DATA.pending||[]).find(x=>x.id===pid);
+  openModal(projId, c ? {} : undefined);
+  if (c){
+    // 预填附加最新进展说明与来源（由用户确认保存）
+    const p = findP(projId);
+    document.getElementById("f_prog").value = ((p.progress_note||"") + "\n[自动线索 " + (c.date||"").slice(5,10) + "] " + c.title).trim();
+    if (!document.getElementById("f_url").value) document.getElementById("f_url").value = c.url;
+  }
+};
+
+function renderPending(){
+  const ign = new Set(localState.ignoredPending);
+  let list = (DATA.pending||[]).filter(x=>!ign.has(x.id));
+  if (pFilter==="cap") list = list.filter(x=>x.gw_hint);
+  if (pFilter==="related") list = list.filter(x=>x.related_project_id);
+  list = list.slice(0, 60);
+  const stLabel = k => (ST[k]||{label:k}).label;
+  document.getElementById("pendingBox").innerHTML = list.length ? list.map(c=>`
+    <div class="pend-item">
+      <div class="row-flex" style="justify-content:space-between;font-size:11.5px;color:var(--muted)">
+        <div class="row-flex">
+          <span class="st-pill" style="background:${(ST[c.status_guess]||ST.delay).color}">建议:${esc(stLabel(c.status_guess))}</span>
+          ${c.gw_hint?`<span style="color:#b45309;font-weight:700;background:#fef3c7;padding:1px 7px;border-radius:4px">容量提示 ~${c.gw_hint<1?Math.round(c.gw_hint*1000)+' MW':c.gw_hint+' GW'}</span>`:`<span>容量未识别</span>`}
+          ${c.related_project_id?`<span style="background:#e0ecff;color:#1d4ed8;padding:1px 7px;border-radius:4px">疑似关联已列项目</span>`:""}
+          <span>相关性分值 ${c.score}</span>
+        </div>
+        <span>${esc((c.date||"").slice(0,16))} · ${esc(c.source||"")}</span>
+      </div>
+      <div style="font-weight:700;margin:5px 0;font-size:13.5px"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></div>
+      <div class="row-flex" style="margin-top:6px">
+        ${c.related_project_id?`<button class="btn sm primary" onclick="editRelatedPend('${c.id}','${c.related_project_id}')">作为已列项目「${esc((findP(c.related_project_id)||{}).name||"").slice(0,12)}」的新进展更新</button>`:`<button class="btn sm primary" onclick="adoptPend('${c.id}')">采纳为新项目（打开核对表单）</button>`}
+        <button class="btn sm" onclick="ignorePend('${c.id}')">忽略</button>
+      </div>
+    </div>`).join("") : `<div style="text-align:center;color:var(--muted);padding:20px">当前没有待核线索（或均已处理）。手动运行 <code>python D:\Kimi\ai-dc-tracker\_ai_dc_update.py</code> 立即抓一轮。</div>`;
+}
+
+function renderAllPoster(){
+  renderHeaderAndKpis();
+  renderFilters();
+  renderTimeline();
+  renderBars();
+  renderDetailTable();
+  renderLegend();
+}
+renderAllPoster();
+renderPending();
+</script>
+</body>
+</html>
